@@ -11,6 +11,7 @@ interface IChallengeManager {
     error AlreadyChallenged(bytes32 taskId); // one open challenge per task at a time
     error UnknownChallenge(uint256 challengeId);
     error AlreadyResolved(uint256 challengeId);
+    error ZeroAddress();
 
     /// @notice Pulls the bond: max(1e6, amount x 1000 / 10000) USDC units
     function open(bytes32 taskId) external returns (uint256 challengeId);
