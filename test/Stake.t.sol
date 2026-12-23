@@ -178,7 +178,50 @@ contract StakeTest is Test {
         assertEq(vault.freeOf(operator), 10e6 - S);
     }
 
+    function test_holdAndUnholdEmitEvents() public {
+        lock("t1");
+        vault.grantRole(vault.HOLD_ROLE(), address(this));
+        vm.expectEmit(true, false, false, true, address(vault));
+        emit IStakeVault.TaskHeld("t1");
+        vault.hold("t1");
+        (,, bool held) = vault.taskStake("t1");
+        assertTrue(held);
+        vm.expectEmit(true, false, false, true, address(vault));
+        emit IStakeVault.TaskUnheld("t1");
+        vault.unhold("t1");
+        (,, held) = vault.taskStake("t1");
+        assertFalse(held);
+    }
+
+    function test_holdAndUnholdOnUnencumberedTaskRevertWithoutEvent() public {
+        vault.grantRole(vault.HOLD_ROLE(), address(this));
+        vm.expectRevert(abi.encodeWithSelector(IStakeVault.NotEncumbered.selector, bytes32("nope")));
+        vault.hold("nope");
+        vm.expectRevert(abi.encodeWithSelector(IStakeVault.NotEncumbered.selector, bytes32("nope")));
+        vault.unhold("nope");
+    }
+
     // ---- ChallengeManager
+
+    function test_openChallengeEmitsTaskHeld() public {
+        lock("t1");
+        commit("t1");
+        vm.expectEmit(true, false, false, true, address(vault));
+        emit IStakeVault.TaskHeld("t1");
+        vm.prank(challenger);
+        cm.open("t1");
+    }
+
+    function test_rejectedChallengeEmitsTaskUnheld() public {
+        lock("t1");
+        commit("t1");
+        vm.prank(challenger);
+        uint256 cid = cm.open("t1");
+        vm.expectEmit(true, false, false, true, address(vault));
+        emit IStakeVault.TaskUnheld("t1");
+        vm.prank(adjudicator);
+        cm.resolve(cid, false);
+    }
 
     function test_challengeOnlyInsideWindow() public {
         lock("t1");

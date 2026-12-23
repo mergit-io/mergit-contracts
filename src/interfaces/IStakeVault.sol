@@ -8,6 +8,8 @@ interface IStakeVault {
     event Encumbered(address indexed operator, bytes32 indexed taskId, uint256 amount);
     event StakeReleased(address indexed operator, bytes32 indexed taskId, uint256 amount);
     event Slashed(address indexed operator, bytes32 indexed taskId, uint256 amount);
+    event TaskHeld(bytes32 indexed taskId);
+    event TaskUnheld(bytes32 indexed taskId);
 
     error InsufficientFreeStake(address operator, uint256 free, uint256 needed);
     error TooManyOpenTasks(address operator, uint256 open, uint256 max);
