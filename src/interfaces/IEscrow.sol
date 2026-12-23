@@ -39,6 +39,7 @@ interface IEscrow {
     event TaskReleased(bytes32 indexed taskId, address payee, uint256 amount);
     event TaskReturned(bytes32 indexed taskId, uint256 amount, uint8 reason);
     event PlanClosed(bytes32 indexed planId, uint256 refund, address to);
+    event TaskMarkedNotDrawn(bytes32 indexed taskId);
 
     error RegistryAlreadySet();
     error ZeroAmount();

@@ -61,6 +61,16 @@ contract ReviewFixesTest is StakeTest {
         assertEq(uint8(s), uint8(IEscrow.TaskState.Released));
     }
 
+    function test_markNotDrawnEmitsEvent() public {
+        lock("t1");
+        commit("t1");
+        vm.expectEmit(true, false, false, true, address(escrow));
+        emit IEscrow.TaskMarkedNotDrawn("t1");
+        vm.prank(validator);
+        escrow.markNotDrawn("t1");
+        assertTrue(escrow.notDrawn("t1"));
+    }
+
     function test_onlyTheValidatorMarksNotDrawn() public {
         lock("t1");
         commit("t1");

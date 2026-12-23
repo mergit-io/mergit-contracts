@@ -84,11 +84,13 @@ contract StakeVault is AccessControl, ReentrancyGuard, IStakeVault {
     function hold(bytes32 taskId) external onlyRole(HOLD_ROLE) {
         _open(taskId);
         taskStake[taskId].held = true;
+        emit TaskHeld(taskId);
     }
 
     function unhold(bytes32 taskId) external onlyRole(HOLD_ROLE) {
         _open(taskId);
         taskStake[taskId].held = false;
+        emit TaskUnheld(taskId);
     }
 
     /// @dev Pays each recipient up to its amount, in order, until the task's stake runs out.

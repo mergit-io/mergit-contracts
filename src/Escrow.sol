@@ -207,6 +207,7 @@ contract Escrow is AccessControl, ReentrancyGuard, IEscrow {
         if (_committedAt(taskId) == 0) revert NoCommitment(taskId);
         if (t.verdict != Verdict.None) revert VerdictAlreadyRecorded(taskId);
         notDrawn[taskId] = true;
+        emit TaskMarkedNotDrawn(taskId);
     }
 
     function finalize(bytes32 taskId) external nonReentrant {
