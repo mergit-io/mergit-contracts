@@ -50,6 +50,10 @@ contract ChallengeManager is AccessControl, ReentrancyGuard, IChallengeManager {
         IReputationAnchor anchor_,
         address reserve_
     ) {
+        if (
+            address(usdc_) == address(0) || address(escrow_) == address(0) || address(registry_) == address(0)
+                || address(vault_) == address(0) || address(anchor_) == address(0) || reserve_ == address(0)
+        ) revert ZeroAddress();
         (usdc, escrow, registry, vault, anchor, reserve) = (usdc_, escrow_, registry_, vault_, anchor_, reserve_);
         _grantRole(DEFAULT_ADMIN_ROLE, msg.sender);
     }
