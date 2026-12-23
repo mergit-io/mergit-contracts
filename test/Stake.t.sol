@@ -118,6 +118,13 @@ contract StakeTest is Test {
         assertEq(vault.openTasksOf(operator), 1);
     }
 
+    function test_depositRejectsZeroAmount() public {
+        vm.prank(operator);
+        vm.expectRevert(IStakeVault.ZeroAmount.selector);
+        vault.deposit(0);
+        assertEq(vault.stakeOf(operator), 10e6);
+    }
+
     function test_cannotWithdrawEncumberedStake() public {
         lock("t1");
         vm.prank(operator);
