@@ -14,6 +14,7 @@ interface IStakeVault {
     error NotEncumbered(bytes32 taskId);
     error StakeHeld(bytes32 taskId);
     error ReserveAlreadySet();
+    error ZeroAmount();
 
     function deposit(uint256 amount) external;
 

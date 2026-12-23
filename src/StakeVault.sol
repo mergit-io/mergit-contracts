@@ -45,6 +45,7 @@ contract StakeVault is AccessControl, ReentrancyGuard, IStakeVault {
     }
 
     function deposit(uint256 amount) external nonReentrant {
+        if (amount == 0) revert ZeroAmount();
         stakeOf[msg.sender] += amount;
         emit Deposited(msg.sender, amount);
         usdc.safeTransferFrom(msg.sender, address(this), amount);
