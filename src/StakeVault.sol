@@ -98,6 +98,7 @@ contract StakeVault is AccessControl, ReentrancyGuard, IStakeVault {
         onlyRole(SLASHER_ROLE)
         returns (uint256 slashed)
     {
+            if (to.length != amounts.length) revert LengthMismatch(to.length, amounts.length);
         TaskStake memory t = _open(taskId);
         // While a challenge holds the stake, only the challenge's own ruling may slash it.
         if (t.held && !hasRole(HOLD_ROLE, msg.sender)) revert StakeHeld(taskId);
