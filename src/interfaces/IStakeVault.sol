@@ -14,6 +14,7 @@ interface IStakeVault {
     error NotEncumbered(bytes32 taskId);
     error StakeHeld(bytes32 taskId);
     error ReserveAlreadySet();
+    error LengthMismatch(uint256 toLength, uint256 amountsLength);
 
     function deposit(uint256 amount) external;
 
@@ -40,8 +41,7 @@ interface IStakeVault {
 
     /// @notice HOLD_ROLE
     function unhold(bytes32 taskId) external;
-
-    /// @notice Where slashed stake that is owed to nobody goes: the residual-loss reserve (paper §10.4).
+    /// @notice Where slashed stake that is owed to nobody goes: the residual-loss reserve (paper §10.4)
     function reserve() external view returns (address);
 
     /// @notice SLASHER_ROLE. Pays `amounts` to `to` in order, out of the task's encumbered stake.
