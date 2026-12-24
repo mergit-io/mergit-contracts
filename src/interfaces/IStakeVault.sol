@@ -41,6 +41,7 @@ interface IStakeVault {
 
     /// @notice HOLD_ROLE
     function unhold(bytes32 taskId) external;
+    
     /// @notice Where slashed stake that is owed to nobody goes: the residual-loss reserve (paper §10.4)
     function reserve() external view returns (address);
 
