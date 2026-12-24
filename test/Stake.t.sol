@@ -178,6 +178,48 @@ contract StakeTest is Test {
         assertEq(vault.freeOf(operator), 10e6 - S);
     }
 
+    function test_slashRevertsWhenAmountsShorterThanRecipients() public {
+        lock("t1");
+        address[] memory to = new address[](2);
+        to[0] = requester;
+        to[1] = challenger;
+        uint256[] memory amounts = new uint256[](1);
+        amounts[0] = S;
+        vm.prank(address(escrow));
+        vm.expectRevert(abi.encodeWithSelector(IStakeVault.LengthMismatch.selector, 2, 1));
+        vault.slash("t1", to, amounts);
+        assertEq(vault.encumberedOf(operator), S, "stake untouched");
+        assertEq(vault.freeOf(operator), 10e6 - S);
+    }
+
+function test_slashRevertsWhenAmountsLongerThanRecipients() public {
+        lock("t1");
+        address[] memory to = new address[](1);
+        to[0] = requester;
+        uint256[] memory amounts = new uint256[](2);
+        amounts[0] = S;
+        amounts[1] = 1;
+        vm.prank(address(escrow));
+        vm.expectRevert(abi.encodeWithSelector(IStakeVault.LengthMismatch.selector, 1, 2));
+        vault.slash("t1", to, amounts);
+        assertEq(vault.encumberedOf(operator), S, "stake untouched");
+        assertEq(vault.freeOf(operator), 10e6 - S);
+    }
+
+function test_slashWithMatchingLengthsStillPays() public {
+        lock("t1");
+        address[] memory to = new address[](1);
+        to[0] = requester;
+        uint256[] memory amounts = new uint256[](1);
+        amounts[0] = S;
+        uint256 before = usdc.balanceOf(requester);
+        vm.prank(address(escrow));
+        uint256 slashed = vault.slash("t1", to, amounts);
+        assertEq(slashed, S);
+        assertEq(usdc.balanceOf(requester), before + S);
+        assertEq(vault.encumberedOf(operator), 0);
+    }
+
     // ---- ChallengeManager
 
     function test_challengeOnlyInsideWindow() public {
